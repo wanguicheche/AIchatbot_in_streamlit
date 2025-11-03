@@ -14,11 +14,10 @@ st.caption("Ask me anything about software engineering!")
 # ---------------------------
 @st.cache_resource
 def load_text_generation_model():
-    text_generator = pipeline("text-generation", model="gpt2")
+    # Use a dialogue-tuned model instead of plain GPT-2
+    text_generator = pipeline("text-generation", model="microsoft/DialoGPT-medium")
     text_generator.tokenizer.pad_token = text_generator.tokenizer.eos_token
     return text_generator
-
-text_generator = load_text_generation_model()
 
 # ---------------------------
 # System Instructions
@@ -34,11 +33,14 @@ SYSTEM_INSTRUCTIONS = (
 # Build conversation prompt
 # ---------------------------
 def build_conversation_prompt(chat_history, user_question):
+    """
+    Builds a cleaner, more natural prompt for DialoGPT.
+    """
     formatted_conversation = []
     for previous_question, previous_answer in chat_history:
-        formatted_conversation.append(f"User: {previous_question}\nAssistant: {previous_answer}")
-    formatted_conversation.append(f"User: {user_question}\nAssistant:")
-    return SYSTEM_INSTRUCTIONS + "\n" + "\n".join(formatted_conversation)
+        formatted_conversation.append(f"User: {previous_question}\nBot: {previous_answer}")
+    formatted_conversation.append(f"User: {user_question}\nBot:")
+    return "\n".join(formatted_conversation)
 
 # ---------------------------
 # Sidebar Controls
